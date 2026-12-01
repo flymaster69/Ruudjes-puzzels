@@ -8,36 +8,51 @@
 <title>Ruudjes Puzzelapp</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f2ff;color:#292344}
-header{background:linear-gradient(135deg,#7958ed,#b45ce2);color:white;padding:28px 20px 30px;border-radius:0 0 28px 28px}
+body{margin:0;background:#f5f2ff;color:#292344;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#7655e8,#bd5cda);color:white;padding:28px 20px 25px;border-radius:0 0 28px 28px}
 header h1{font-size:27px;margin:0 0 6px}
 header p{margin:0;opacity:.9}
-.score{margin-top:20px;background:#ffffff25;border-radius:15px;padding:12px 15px;display:flex;justify-content:space-between;font-weight:700}
-main{padding:20px;max-width:650px;margin:auto}
-h2{font-size:20px;margin:8px 0 15px}
+.score{margin-top:18px;padding:13px 16px;background:#ffffff25;border-radius:15px;display:flex;justify-content:space-between;font-weight:800}
+main{max-width:650px;margin:auto;padding:20px}
+h2{font-size:20px}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.game{border:0;border-radius:20px;padding:20px 12px;text-align:left;min-height:130px;color:#292344;background:white;box-shadow:0 5px 16px #39216b12}
-.game .emoji{font-size:35px;display:block;margin-bottom:12px}
+.game{border:0;border-radius:20px;padding:18px 13px;text-align:left;min-height:130px;color:#292344;box-shadow:0 5px 16px #39216b12}
+.game .emoji{font-size:34px;display:block;margin-bottom:10px}
 .game strong{font-size:16px;display:block}
 .game small{color:#77718a}
 .purple{background:#eee8ff}.pink{background:#ffe9f1}.blue{background:#e5f4ff}.yellow{background:#fff4d8}
 button{font:inherit;cursor:pointer}
-#play{display:none;background:white;border-radius:22px;padding:18px;margin-top:20px;box-shadow:0 5px 16px #39216b12}
-.topline{display:flex;justify-content:space-between;align-items:center}
-.back{border:0;background:#eee8ff;color:#6743d3;padding:10px 14px;border-radius:12px}
-#gameTitle{font-size:21px;font-weight:800}
-#gameArea{margin:20px 0}
-.action{border:0;background:#7655e8;color:white;border-radius:13px;padding:12px 16px;margin:5px 5px 5px 0;font-weight:700}
+#play{display:none;background:white;border-radius:22px;padding:17px;margin-top:20px;box-shadow:0 5px 16px #39216b12}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#gameTitle{font-size:20px;font-weight:800}
+.back{border:0;background:#eee8ff;color:#6743d3;padding:10px 13px;border-radius:12px}
+#gameArea{margin:18px 0}
+.action{border:0;background:#7655e8;color:white;border-radius:13px;padding:12px 15px;margin:5px 5px 5px 0;font-weight:700}
 .secondary{background:#eee8ff;color:#6743d3}
-.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;max-width:360px;margin:auto}
-.cell{aspect-ratio:1;border:1px solid #ddd7ee;background:#faf9ff;text-align:center;min-width:0;font-size:17px}
-.cell:nth-child(3n){border-right:2px solid #7655e8}
-.cell.selected{background:#e7dcff}
-.words{font-size:18px;line-height:2}
-.riddle{background:#f5f0ff;padding:18px;border-radius:15px;line-height:1.6}
-input.answer{width:100%;padding:14px;border:2px solid #ddd4f5;border-radius:12px;font-size:17px;margin-top:12px}
-.progress{background:#eee8ff;border-radius:20px;height:9px;overflow:hidden;margin:12px 0}
-.progress span{display:block;height:100%;background:#8c62ed;width:0%}
+select{padding:10px;border:1px solid #ddd4f5;border-radius:10px;background:white;font:inherit}
+.note{background:#f5f0ff;border-radius:13px;padding:12px;margin:10px 0;line-height:1.5}
+.status{font-weight:700;margin:12px 0;min-height:24px}
+.grid{display:grid;gap:2px;margin:12px auto;max-width:360px}
+.sudoku{grid-template-columns:repeat(9,minmax(0,1fr))}
+.cell{min-width:0;aspect-ratio:1;border:1px solid #dcd5ec;background:#faf9ff;text-align:center;padding:0;font-size:17px;color:#292344;border-radius:3px}
+.sudoku .cell{font-size:18px}
+.sudoku .cell.given{background:#eee9f8;font-weight:800;color:#57477e}
+.sudoku .cell.wrong{background:#ffdce4;color:#b00035}
+.sudoku .cell:nth-child(3n){border-right:2px solid #7655e8}
+.sudoku .cell:nth-child(n+19):nth-child(-n+27),
+.sudoku .cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #7655e8}
+.wordgrid{grid-template-columns:repeat(9,minmax(0,1fr));max-width:340px}
+.wordgrid .cell{font-weight:800;font-size:16px;touch-action:manipulation}
+.cell.selected{background:#d9caff!important}
+.cell.found{background:#baf0d7!important;color:#176343}
+.nonogrid{grid-template-columns:repeat(5,minmax(0,1fr));max-width:300px;gap:4px}
+.nonogrid .cell{border:1px solid #d4cbea;border-radius:7px;background:#faf9ff}
+.nonogrid .cell.filled{background:#7655e8}
+.wordlist{display:flex;flex-wrap:wrap;gap:7px}
+.wordtag{background:#f0ebfb;border-radius:20px;padding:7px 10px;font-size:13px}
+.wordtag.done{background:#c9f3dd;text-decoration:line-through;color:#176343}
+.answer{width:100%;padding:14px;border:2px solid #ddd4f5;border-radius:12px;font-size:17px;margin-top:12px}
+.riddle{background:#f5f0ff;padding:18px;border-radius:15px;line-height:1.5}
 footer{text-align:center;color:#8c849e;font-size:12px;padding:30px}
 </style>
 </head>
@@ -57,73 +72,187 @@ footer{text-align:center;color:#8c849e;font-size:12px;padding:30px}
 </div>
 <section id="play">
 <div class="topline"><span id="gameTitle"></span><button class="back" onclick="closeGame()">✕ Sluiten</button></div>
-<div class="progress"><span id="progress"></span></div>
 <div id="gameArea"></div>
 <div id="actions"></div>
+<div class="status" id="status"></div>
 </section>
 </main>
 <footer>Ruudjes Puzzelapp · Veel puzzelplezier! ❤️</footer>
+
 <script>
-let points=Number(localStorage.points||0),current='',riddleIndex=0,wordIndex=0;
-const riddles=[
-["Wat wordt natter terwijl het droogt?","Een handdoek"],
-["Hoe meer je ervan wegneemt, hoe groter het wordt. Wat is het?","Een gat"],
-["Wat heeft tanden maar kan niet bijten?","Een kam"],
-["Wat heeft een hals maar geen hoofd?","Een fles"],
-["Wat gaat omhoog maar komt nooit naar beneden?","Je leeftijd"],
-["Welke maand heeft 28 dagen?","Alle maanden"],
-["Wat heeft steden maar geen huizen?","Een kaart"],
-["Wat kun je breken zonder het aan te raken?","Een belofte"]
-];
+let points=Number(localStorage.getItem('ruudjesPoints')||0);
+let current='',riddleIndex=0,wordStart=null,wordFound=new Set(),wordGrid=[];
+let sudokuSolved=false,nonogramSolved=false;
 function updateScore(){document.getElementById('score').textContent=points}
+function reward(id){
+let done=JSON.parse(localStorage.getItem('ruudjesDone')||'[]');
+if(done.includes(id))return false;
+done.push(id);localStorage.setItem('ruudjesDone',JSON.stringify(done));
+points+=10;localStorage.setItem('ruudjesPoints',points);updateScore();return true;
+}
 updateScore();
 function start(type){
 current=type;
 document.getElementById('play').style.display='block';
 document.getElementById('gameTitle').textContent={sudoku:'🔢 Sudoku',words:'🔎 Woordzoeker',riddle:'💡 Raadsels',nonogram:'🎨 Nonogram'}[type];
-if(type==='riddle')showRiddle();
+document.getElementById('status').textContent='';
 if(type==='sudoku')showSudoku();
 if(type==='words')showWords();
+if(type==='riddle')showRiddle();
 if(type==='nonogram')showNonogram();
 document.getElementById('play').scrollIntoView({behavior:'smooth'});
 }
 function closeGame(){document.getElementById('play').style.display='none';current=''}
-function reward(){points+=10;localStorage.points=points;updateScore()}
-function showRiddle(){
-let r=riddles[riddleIndex%riddles.length];
-document.getElementById('gameArea').innerHTML=`<div class="riddle"><small>RAADSEL ${riddleIndex+1}</small><h3>${r[0]}</h3><input class="answer" id="answer" placeholder="Jouw antwoord..."></div>`;
-document.getElementById('actions').innerHTML='<button class="action" onclick="checkRiddle()">Controleer antwoord</button><button class="action secondary" onclick="hint()">Hint</button>';
-}
-function checkRiddle(){
-let answer=document.getElementById('answer').value.toLowerCase().trim();
-let correct=riddles[riddleIndex%riddles.length][1].toLowerCase();
-if(answer&&answer===correct.toLowerCase()){reward();alert('Goed gedaan! +10 punten ⭐');riddleIndex++;showRiddle()}
-else alert('Nog niet goed. Probeer nog eens!');
-}
-function hint(){alert('Denk nog eens goed na! Het antwoord bestaat uit: '+riddles[riddleIndex%riddles.length][1].length+' letters.')}
-function showWords(){
-const words=['MOTOR','PUZZEL','FIETS','KAT','AUTO'];
-let letters=['M','O','T','O','R','A','P','U','Z','Z','E','L','F','I','E','T','S','K','A','T','A','U','T','O','X'];
-document.getElementById('gameArea').innerHTML='<p>Zoek deze woorden:</p><p><b>'+words.join(' · ')+'</b></p><div class="grid" style="grid-template-columns:repeat(5,1fr)">'+letters.map((l,i)=>`<button class="cell" onclick="this.classList.toggle('selected')">${l}</button>`).join('')+'</div><p><small>Selecteer de letters van de woorden. Dit is een eenvoudige oefenronde.</small></p>';
-document.getElementById('actions').innerHTML='<button class="action" onclick="reward();alert(\'Goed bezig! +10 punten\')">Ronde afronden</button>';
-}
+function status(t){document.getElementById('status').textContent=t}
+
+/* SUDOKU */
+const solution=[
+[5,3,4,6,7,8,9,1,2],
+[6,7,2,1,9,5,3,4,8],
+[1,9,8,3,4,2,5,6,7],
+[8,5,9,7,6,1,4,2,3],
+[4,2,6,8,5,3,7,9,1],
+[7,1,3,9,2,4,8,5,6],
+[9,6,1,5,3,7,2,8,4],
+[2,8,7,4,1,9,6,3,5],
+[3,4,5,2,8,6,1,7,9]
+];
+let sudokuPuzzle=[];
 function showSudoku(){
-let puzzle=[
-[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],
-[8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],
-[0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]];
-document.getElementById('gameArea').innerHTML='<p>Vul de lege vakjes met cijfers van 1 t/m 9.</p><div class="grid">'+puzzle.flat().map(n=>`<input class="cell" type="number" min="1" max="9" value="${n||''}" ${n?'readonly':''}>`).join('')+'</div>';
-document.getElementById('actions').innerHTML='<button class="action" onclick="checkSudoku()">Controleer</button><button class="action secondary" onclick="showSudoku()">Opnieuw</button>';
+sudokuSolved=false;
+let difficulty=document.getElementById('difficulty')?.value||'easy';
+let blanks={easy:35,medium:45,hard:53}[difficulty];
+let indexes=Array.from({length:81},(_,i)=>i);
+for(let i=indexes.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[indexes[i],indexes[j]]=[indexes[j],indexes[i]]}
+let removed=new Set(indexes.slice(0,blanks));
+sudokuPuzzle=solution.flat().map((n,i)=>removed.has(i)?0:n);
+document.getElementById('gameArea').innerHTML=
+'<div class="note">Vul de lege vakjes met cijfers van 1 t/m 9. De grijze cijfers staan vast.</div><label>Moeilijkheid: <select id="difficulty" onchange="showSudoku()"><option value="easy" '+(difficulty==='easy'?'selected':'')+'>Makkelijk</option><option value="medium" '+(difficulty==='medium'?'selected':'')+'>Gemiddeld</option><option value="hard" '+(difficulty==='hard'?'selected':'')+'>Moeilijk</option></select></label><div class="grid sudoku">'+sudokuPuzzle.map((n,i)=>'<input class="cell '+(n?'given':'')+'" data-index="'+i+'" type="text" inputmode="numeric" maxlength="1" value="'+(n||'')+'" '+(n?'readonly':'')+' oninput="this.value=this.value.replace(/[^1-9]/g,\'\').slice(0,1);this.classList.remove(\'wrong\')">').join('')+'</div>';
+document.getElementById('actions').innerHTML='<button class="action" onclick="checkSudoku()">Controleer</button><button class="action secondary" onclick="sudokuHint()">💡 Hint</button><button class="action secondary" onclick="showSudoku()">Nieuwe puzzel</button>';
 }
 function checkSudoku(){
-let cells=[...document.querySelectorAll('#gameArea input')];
-if(cells.every(c=>c.value!=='') ){reward();alert('Je hebt alle vakjes ingevuld! +10 punten. Controleer zelf nog even de regels.')}
-else alert('Er zijn nog lege vakjes. Ga verder!');
+if(sudokuSolved){status('Deze puzzel is al opgelost.');return}
+let cells=[...document.querySelectorAll('.sudoku .cell')];
+let empty=cells.some(c=>!c.value);
+if(empty){status('Er zijn nog lege vakjes. Vul eerst alles in.');return}
+let wrong=[];
+cells.forEach((c,i)=>{if(Number(c.value)!==solution[Math.floor(i/9)][i%9])wrong.push(c)});
+cells.forEach(c=>c.classList.remove('wrong'));
+if(wrong.length){wrong.forEach(c=>c.classList.add('wrong'));status('Helaas! '+wrong.length+' vakjes zijn fout. Probeer het opnieuw.');return}
+sudokuSolved=true;
+reward('sudoku-'+sudokuPuzzle.join(''));
+status('Fantastisch! Alle cijfers kloppen. Je verdient 10 punten! ⭐');
+}
+function sudokuHint(){
+let cells=[...document.querySelectorAll('.sudoku .cell')];
+let choices=cells.map((c,i)=>({c,i})).filter(x=>!x.c.readOnly&&Number(x.c.value)!==solution[Math.floor(x.i/9)][x.i%9]);
+if(!choices.length){status('Geen hint nodig!');return}
+let x=choices[Math.floor(Math.random()*choices.length)];
+x.c.value=solution[Math.floor(x.i/9)][x.i%9];x.c.classList.remove('wrong');
+status('Hint: één vakje is voor je ingevuld.');
+}
+
+/* WOORDZOEKER */
+const words=['MOTOR','PUZZEL','FIETS','AUTO','HELM'];
+function makeWordGrid(){
+let size=9,g=Array.from({length:size},()=>Array(size).fill(''));
+let placements=[[0,0,0,1],[2,1,1,0],[4,0,1,1],[6,2,0,1],[8,0,-1,1]];
+words.forEach((w,k)=>{
+let [r,c,dr,dc]=placements[k];
+for(let i=0;i<w.length;i++)g[r+i*dr][c+i*dc]=w[i];
+});
+let alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(!g[r][c])g[r][c]=alphabet[Math.floor(Math.random()*26)];
+return g;
+}
+function showWords(){
+wordGrid=makeWordGrid();wordFound=new Set();wordStart=null;
+renderWords();
+document.getElementById('actions').innerHTML='<button class="action secondary" onclick="showWords()">Nieuwe woordzoeker</button><button class="action secondary" onclick="wordHint()">💡 Hint</button>';
+}
+function renderWords(){
+let area=document.getElementById('gameArea');
+area.innerHTML='<div class="note">Tik eerst op de eerste letter en daarna op de laatste letter van een woord. Woorden lopen horizontaal, verticaal of diagonaal.</div><div class="wordlist">'+words.map(w=>'<span class="wordtag '+(wordFound.has(w)?'done':'')+'">'+w+'</span>').join('')+'</div><div class="grid wordgrid">'+wordGrid.flat().map((l,i)=>'<button class="cell '+(wordFound.has(i)?'found':'')+'" onclick="wordTap('+Math.floor(i/9)+','+(i%9)+')">'+l+'</button>').join('')+'</div>';
+}
+let foundCells=new Set();
+function wordTap(r,c){
+if(wordFound.size===words.length)return;
+if(!wordStart){wordStart=[r,c];status('Kies nu de laatste letter van het woord.');renderWordSelection();return}
+let [r1,c1]=wordStart,dr=r-r1,dc=c-c1;
+let steps=Math.max(Math.abs(dr),Math.abs(dc));
+if(steps===0){wordStart=null;renderWords();return}
+if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc))){wordStart=[r,c];status('Kies een rechte lijn: horizontaal, verticaal of diagonaal.');renderWordSelection();return}
+let sr=dr/steps,sc=dc/steps,letters='',ids=[];
+for(let i=0;i<=steps;i++){let rr=r1+i*sr,cc=c1+i*sc;letters+=wordGrid[rr][cc];ids.push(rr*9+cc)}
+let match=words.find(w=>!wordFound.has(w)&&(w===letters||w===letters.split('').reverse().join('')));
+if(match){wordFound.add(match);ids.forEach(i=>foundCells.add(i));status('Goed gevonden: '+match+'!');}
+else status('Dat is geen woord uit de lijst. Probeer opnieuw.');
+wordStart=null;renderWords();
+if(wordFound.size===words.length){let first=reward('wordsearch-'+words.join('-'));status('Alle woorden gevonden! '+(first?'Je verdient 10 punten!':'Deze ronde is al beloond.')+' 🎉')}
+}
+function renderWordSelection(){
+let buttons=[...document.querySelectorAll('.wordgrid .cell')];
+buttons.forEach((b,i)=>b.classList.toggle('selected',i===wordStart[0]*9+wordStart[1]));
+}
+function wordHint(){
+let remaining=words.find(w=>!wordFound.has(w));
+status(remaining?'Hint: zoek het woord '+remaining+'.':'Alle woorden zijn gevonden!');
+}
+
+/* RAADSELS */
+const riddles=[
+['Wat wordt natter terwijl het droogt?','een handdoek'],
+['Hoe meer je ervan wegneemt, hoe groter het wordt. Wat is het?','een gat'],
+['Wat heeft tanden maar kan niet bijten?','een kam'],
+['Wat heeft een hals maar geen hoofd?','een fles'],
+['Wat gaat omhoog maar komt nooit naar beneden?','je leeftijd'],
+['Welke maand heeft 28 dagen?','alle maanden'],
+['Wat heeft steden maar geen huizen?','een kaart'],
+['Wat kun je breken zonder het aan te raken?','een belofte']
+];
+function normalize(s){return s.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!?]/g,'').replace(/\s+/g,' ')}
+function showRiddle(){
+let r=riddles[riddleIndex%riddles.length];
+document.getElementById('gameArea').innerHTML='<div class="riddle"><small>RAADSEL '+(riddleIndex+1)+'</small><h3>'+r[0]+'</h3><input class="answer" id="answer" placeholder="Jouw antwoord..."></div>';
+document.getElementById('actions').innerHTML='<button class="action" onclick="checkRiddle()">Controleer antwoord</button><button class="action secondary" onclick="riddleHint()">💡 Hint</button><button class="action secondary" onclick="nextRiddle()">Volgend raadsel</button>';
+}
+function checkRiddle(){
+let answer=normalize(document.getElementById('answer').value),correct=normalize(riddles[riddleIndex%riddles.length][1]);
+if(answer===correct){let id='riddle-'+riddleIndex;let first=reward(id);status('Goed gedaan! '+(first?'+10 punten ⭐':'Goed antwoord!'))}
+else status('Dat is niet goed. Probeer nog eens!');
+}
+function riddleHint(){let a=riddles[riddleIndex%riddles.length][1];status('Hint: het antwoord begint met de letter '+a[0].toUpperCase()+'.')}
+function nextRiddle(){riddleIndex++;showRiddle();status('')}
+
+/* NONOGRAM */
+const picture=[
+[0,1,0,1,0],
+[1,1,1,1,1],
+[1,1,1,1,1],
+[0,1,1,1,0],
+[0,0,1,0,0]
+];
+let nono=[];
+function clues(line){
+let result=[],count=0;
+line.forEach(v=>{if(v)count++;else if(count){result.push(count);count=0}});
+if(count)result.push(count);
+return result.length?result.join(' '):'0';
 }
 function showNonogram(){
-let pattern=['00100','01110','11111','01110','00100'];
-document.getElementById('gameArea').innerHTML='<p>Kleur vakjes om het hart te maken ❤️</p><div class="grid" style="grid-template-columns:repeat(5,1fr)">'+Array.from({length:25},(_,i)=>`<button class="cell" onclick="this.classList.toggle('selected')"> </button>`).join('')+'</div>';
-document.getElementById('actions').innerHTML='<button class="action" onclick="reward();alert(\'Mooi geprobeerd! +10 punten\')">Klaar</button>';
+nonogramSolved=false;nono=Array.from({length:5},()=>Array(5).fill(false));
+let rows=picture.map(row=>'<div>'+clues(row)+'</div>').join('');
+let cols=Array.from({length:5},(_,c)=>'<div style="text-align:center;white-space:pre-line">'+clues(picture.map(row=>row[c])).split(' ').join('\\n')+'</div>').join('');
+document.getElementById('gameArea').innerHTML='<div class="note">Kleur de vakjes in om het plaatje te maken. De cijfers vertellen hoeveel aaneengesloten vakjes gevuld moeten worden.</div><div style="display:grid;grid-template-columns:35px 1fr;gap:5px;max-width:330px;margin:auto"><div></div><div style="display:grid;grid-template-columns:repeat(5,1fr);font-size:12px;line-height:1.5">'+cols+'</div><div style="display:grid;grid-template-rows:repeat(5,1fr);font-size:12px;align-items:center;line-height:1.5">'+rows+'</div><div class="grid nonogrid" id="nonoCells">'+nono.flat().map((v,i)=>'<button class="cell" onclick="toggleNono('+Math.floor(i/5)+','+(i%5)+')"></button>').join('')+'</div></div><p style="text-align:center;font-size:13px;color:#777">Tik op een vakje om het in te kleuren.</p>';
+document.getElementById('actions').innerHTML='<button class="action" onclick="checkNono()">Controleer oplossing</button><button class="action secondary" onclick="showNonogram()">Opnieuw</button>';
+}
+function toggleNono(r,c){if(nonogramSolved)return;nono[r][c]=!nono[r][c];let i=r*5+c;document.querySelectorAll('#nonoCells .cell')[i].classList.toggle('filled',nono[r][c])}
+function checkNono(){
+if(nonogramSolved){status('Deze puzzel is al opgelost.');return}
+let correct=true;
+for(let r=0;r<5;r++)for(let c=0;c<5;c++)if(nono[r][c]!==!!picture[r][c])correct=false;
+if(!correct){status('Nog niet helemaal goed. Bekijk de rij- en kolomcijfers nog eens.');return}
+nonogramSolved=true;let first=reward('nonogram-heart');status('Helemaal goed! Je hebt het plaatje opgelost. '+(first?'+10 punten ⭐':''));
 }
 </script>
 </body>
