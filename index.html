@@ -62,6 +62,22 @@ button:focus-visible{outline:3px solid #ffbd45;outline-offset:3px}
 .progress{height:8px;background:#eeeaf7;border-radius:99px;overflow:hidden;margin:12px 0}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#42c9a5,#48a9e8)}
 .footer{text-align:center;color:#aaa5ba;font-size:11px;padding:25px 0}
+.sudoku{display:grid;grid-template-columns:repeat(9,1fr);max-width:390px;margin:14px auto;border:3px solid #5542b8;border-radius:8px;overflow:hidden}
+.sudoku button{aspect-ratio:1;border:1px solid #d9d4eb;background:#fff;font-size:clamp(14px,4vw,20px);font-weight:800;color:#30264f;padding:0}
+.sudoku button:nth-child(3n){border-right:2px solid #7864ce}
+.sudoku button:nth-child(n+19):nth-child(-n+27),.sudoku button:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #7864ce}
+.sudoku button.fixed{background:#eeeaff;color:#7864ce}
+.sudoku button.selected{background:#ffe5a8}
+.wordgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:390px;margin:14px auto}
+.wordgrid button{aspect-ratio:1;border:0;border-radius:6px;background:#f0edff;font-size:clamp(12px,3.8vw,17px);font-weight:900;color:#352c58;padding:0}
+.wordgrid button.selected{background:#ffdf9a}
+.wordgrid button.found{background:#baf1dc;color:#176b51}
+.wordlist{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.wordlist span{background:#f0edff;padding:7px 10px;border-radius:10px;font-weight:800;font-size:13px}
+.wordlist span.done{text-decoration:line-through;background:#d9f8eb;color:#168b69}
+.riddle{font-size:20px;line-height:1.45;font-weight:850;text-align:center;padding:18px 4px}
+.sudokuTools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.sudokuTools button{border:0;border-radius:9px;padding:10px 13px;background:#f0edff;color:#5542b8;font-weight:900}
 @media(min-width:600px){.games{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -81,12 +97,15 @@ button:focus-visible{outline:3px solid #ffbd45;outline-offset:3px}
 <div class="stat"><b id="record">0</b><small>BESTE SCORE</small></div>
 </div>
 <div class="heading">Kies je spel 🎮</div>
-<p class="muted">Vier nieuwe uitdagingen. Elke ronde is anders!</p>
+<p class="muted">Zeven spellen. Kies je favoriet en verbeter je record!</p>
 <div class="games">
 <button class="game" onclick="startMemory()"><i>🃏</i><b>Memory</b><small>Vind alle gelijke paren</small></button>
 <button class="game" onclick="start2048()"><i>🔢</i><b>Getallenkraker</b><small>Maak steeds grotere getallen</small></button>
 <button class="game" onclick="startMath()"><i>⚡</i><b>Rekensprint</b><small>Reken zo snel mogelijk</small></button>
 <button class="game" onclick="startPattern()"><i>🔍</i><b>Patroonkraker</b><small>Ontdek de ontbrekende logica</small></button>
+<button class="game" onclick="startSudoku()"><i>🔢</i><b>Sudoku</b><small>Vul het 9×9-rooster logisch in</small></button>
+<button class="game" onclick="startWordSearch()"><i>🔠</i><b>Woordzoeker</b><small>Zoek alle verborgen woorden</small></button>
+<button class="game" onclick="startRiddles()"><i>❓</i><b>Raadsels</b><small>Los slimme raadsels op</small></button>
 </div>
 <div class="heading">Jouw persoonlijke records 🏆</div>
 <div class="panel">
@@ -94,6 +113,9 @@ button:focus-visible{outline:3px solid #ffbd45;outline-offset:3px}
 <div class="meta"><span>Getallenkraker</span><b id="r2048">0</b></div><div class="progress"><i id="p2048"></i></div>
 <div class="meta"><span>Rekensprint</span><b id="rMath">0</b></div><div class="progress"><i id="pMath"></i></div>
 <div class="meta"><span>Patroonkraker</span><b id="rPattern">0</b></div><div class="progress"><i id="pPattern"></i></div>
+<div class="meta"><span>Sudoku</span><b id="rSudoku">0</b></div><div class="progress"><i id="pSudoku"></i></div>
+<div class="meta"><span>Woordzoeker</span><b id="rWord">0</b></div><div class="progress"><i id="pWord"></i></div>
+<div class="meta"><span>Raadsels</span><b id="rRiddle">0</b></div><div class="progress"><i id="pRiddle"></i></div>
 </div>
 </section>
 <section id="game" class="hide">
@@ -106,7 +128,7 @@ button:focus-visible{outline:3px solid #ffbd45;outline-offset:3px}
 "use strict";
 const $=id=>document.getElementById(id);
 const KEY="ruudjesPuzzelV2";
-const fresh={score:0,played:0,best:{memory:0,g2048:0,math:0,pattern:0}};
+const fresh={score:0,played:0,best:{memory:0,g2048:0,math:0,pattern:0,sudoku:0,word:0,riddle:0}};
 let saved;
 try{saved=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
 let stats=saved&&typeof saved==="object"?saved:fresh;
@@ -129,12 +151,13 @@ $("topScore").textContent=stats.score;
 $("total").textContent=stats.score;
 $("played").textContent=stats.played;
 $("record").textContent=Math.max(0,...Object.values(stats.best));
-[["memory","rMemory","pMemory"],["g2048","r2048","p2048"],["math","rMath","pMath"],["pattern","rPattern","pPattern"]].forEach(([k,t,p])=>{
+[["memory","rMemory","pMemory"],["g2048","r2048","p2048"],["math","rMath","pMath"],["pattern","rPattern","pPattern"],["sudoku","rSudoku","pSudoku"],["word","rWord","pWord"],["riddle","rRiddle","pRiddle"]].forEach(([k,t,p])=>{
 $(t).textContent=stats.best[k];
 $(p).style.width=Math.min(100,stats.best[k])+"%";
 });
 }
 function show(title,sub,html){
+if(typeof rdTimer!=="undefined")clearTimeout(rdTimer);
 $("home").classList.add("hide");
 $("game").classList.remove("hide");
 $("title").textContent=title;
@@ -148,6 +171,7 @@ let memTimer=null,mathClock=null;
 function stopClock(){if(mathClock){clearInterval(mathClock);mathClock=null}}
 function home(){
 clearTimeout(memTimer);stopClock();
+if(typeof rdTimer!=="undefined")clearTimeout(rdTimer);
 $("game").classList.add("hide");
 $("home").classList.remove("hide");
 $("heroTitle").innerHTML="Klaar voor een<br>puzzeluitdaging?";
@@ -429,6 +453,151 @@ $("sequence").textContent="🏁";
 $("patMsg").className="status good";
 $("patMsg").textContent="Klaar! "+pat.correct+" van de 10 goed. Je verdient "+n+" punten.";
 }
+
+/* SUDOKU */
+const sudokuPuzzle=[[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],[8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],[0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]];
+const sudokuSolution=[[5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],[8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],[9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]];
+let sdk,sdkSelected=-1,sdkDone=false;
+function startSudoku(){
+sdk=sudokuPuzzle.map(r=>r.slice());sdkSelected=-1;sdkDone=false;
+show("Sudoku","Vul de lege vakjes in. Controleer je antwoorden.",
+'<div class="panel"><div class="meta"><span>Ingevuld: <b id="sdkCount">0</b> / 51</span><span>Fouten: <b id="sdkErrors">0</b></span></div><div id="sdkBoard" class="sudoku"></div><div class="sudokuTools">'+Array.from({length:9},(_,i)=>'<button onclick="sdkPut('+(i+1)+')">'+(i+1)+'</button>').join('')+'<button onclick="sdkPut(0)">⌫</button></div><div id="sdkMsg" class="status">Tik een leeg vakje aan en kies een cijfer.</div><button class="btn" onclick="checkSudoku()">✓ Controleer sudoku</button> <button class="btn soft" onclick="startSudoku()">↻ Opnieuw</button></div>');
+drawSudoku();
+}
+function drawSudoku(){
+let el=$("sdkBoard");if(!el)return;el.innerHTML="";
+let count=0;
+sdk.forEach((row,r)=>row.forEach((v,col)=>{
+let i=r*9+col,b=document.createElement("button");
+if(v)count++;
+b.textContent=v||"";
+if(sudokuPuzzle[r][col])b.classList.add("fixed");
+if(i===sdkSelected)b.classList.add("selected");
+b.onclick=()=>{if(!sudokuPuzzle[r][col]&&!sdkDone){sdkSelected=i;drawSudoku();}};
+el.appendChild(b);
+}));
+$("sdkCount").textContent=count-30;
+}
+function sdkPut(v){
+if(sdkDone||sdkSelected<0)return;
+let r=Math.floor(sdkSelected/9),col=sdkSelected%9;
+if(sudokuPuzzle[r][col])return;
+sdk[r][col]=v;drawSudoku();
+}
+function checkSudoku(){
+if(sdkDone)return;
+let errors=0,empty=0;
+sdk.forEach((row,r)=>row.forEach((v,col)=>{
+if(!v)empty++;
+else if(v!==sudokuSolution[r][col])errors++;
+}));
+$("sdkErrors").textContent=errors;
+if(empty){$("sdkMsg").className="status bad";$("sdkMsg").textContent="Er zijn nog "+empty+" lege vakjes. Vul die eerst in.";return;}
+if(errors){$("sdkMsg").className="status bad";$("sdkMsg").textContent="Nog niet goed: "+errors+" vakjes zijn fout. Pas ze aan en controleer opnieuw.";return;}
+sdkDone=true;let n=award("sudoku",100);
+$("sdkMsg").className="status good";
+$("sdkMsg").textContent="Helemaal correct! Je verdient "+n+" punten.";
+}
+
+/* WOORDZOEKER */
+const wordPuzzles=[
+{words:["FIETS","MOTOR","HELM","BAND","KETTING"],rows:["MOTORABCDE","XFIETSKLMN","QWERTYUIOP","HELMASDFGH","ZXCVBNMQWE","BANDRTYUIO","KETTINGABC","PLKJHGFDSA","MNBVCXZQWE","ASDFGHJKLQ"]},
+{words:["APPEL","PEER","BANAAN","KIWI","DRUIF"],rows:["APPELXXXXX","QWERTYUIOP","BANAANXXXX","ZXCVBNMQWE","PEERXXXXXX","ASDFGHJKLQ","KIWIXXXXXX","MNBVCXZQWE","DRUIFXXXXX","PLKJHGFDSA"]}
+];
+let ws,wsStart=null,wsSelected=[],wsDone=false;
+function startWordSearch(){
+let p=wordPuzzles[Math.floor(Math.random()*wordPuzzles.length)];
+ws={grid:p.rows.join("").split(""),words:p.words.slice(),found:[],wordCells:{}};
+wsStart=null;wsSelected=[];wsDone=false;
+show("Woordzoeker","Tik op de eerste en laatste letter van een woord.",
+'<div class="panel"><div class="meta"><span>Gevonden: <b id="wsCount">0</b> / 5</span><span>Woorden</span></div><div id="wsWords" class="wordlist"></div><div id="wsGrid" class="wordgrid"></div><div id="wsMsg" class="status">Zoek de vijf woorden in het rooster.</div><button class="btn soft" onclick="startWordSearch()">↻ Nieuwe woordzoeker</button></div>');
+drawWords();
+}
+function drawWords(){
+let list=$("wsWords"),grid=$("wsGrid");if(!list||!grid)return;
+list.innerHTML="";
+ws.words.forEach(w=>{let s=document.createElement("span");s.textContent=w;if(ws.found.includes(w))s.className="done";list.appendChild(s);});
+grid.innerHTML="";
+ws.grid.forEach((ch,i)=>{
+let b=document.createElement("button");b.textContent=ch;
+if(wsSelected.includes(i))b.classList.add("selected");
+if(ws.found.some(w=>ws.wordCells[w]&&ws.wordCells[w].includes(i)))b.classList.add("found");
+b.onclick=()=>selectWordCell(i);grid.appendChild(b);
+});
+$("wsCount").textContent=ws.found.length;
+}
+function selectWordCell(i){
+if(wsDone)return;
+if(wsStart===null){wsStart=i;wsSelected=[i];drawWords();return;}
+let r1=Math.floor(wsStart/10),c1=wsStart%10,r2=Math.floor(i/10),c2=i%10;
+let dr=Math.sign(r2-r1),dc=Math.sign(c2-c1);
+let len=Math.max(Math.abs(r2-r1),Math.abs(c2-c1))+1;
+if(!(r1===r2||c1===c2||Math.abs(r2-r1)===Math.abs(c2-c1))){wsStart=i;wsSelected=[i];drawWords();return;}
+let cells=[];
+for(let k=0;k<len;k++)cells.push((r1+dr*k)*10+c1+dc*k);
+let word=cells.map(x=>ws.grid[x]).join("");
+let reverse=word.split("").reverse().join("");
+let match=ws.words.find(w=>!ws.found.includes(w)&&(w===word||w===reverse));
+if(match){
+ws.found.push(match);ws.wordCells[match]=cells;
+$("wsMsg").className="status good";$("wsMsg").textContent="Gevonden: "+match+"!";
+}else{
+$("wsMsg").className="status bad";$("wsMsg").textContent="Dat is geen woord uit de lijst. Probeer opnieuw.";
+}
+wsStart=null;wsSelected=[];drawWords();
+if(ws.found.length===ws.words.length){
+wsDone=true;let n=award("word",100);
+$("wsMsg").className="status good";$("wsMsg").textContent="Alle woorden gevonden! +"+n+" punten.";
+}
+}
+
+/* RAADSELS */
+const riddles=[
+["Wat wordt natter terwijl het droogt?","Een handdoek",["Een spons","Een wolk","Een zeep"]],
+["Hoe meer je ervan wegneemt, hoe groter het wordt. Wat is het?","Een gat",["Een berg","Een doos","Een stapel"]],
+["Wat heeft tanden maar kan niet bijten?","Een kam",["Een zaag","Een krokodil","Een rits"]],
+["Wat heeft een hals maar geen hoofd?","Een fles",["Een jas","Een gitaar","Een giraffe"]],
+["Wat loopt maar heeft geen benen?","Een klok",["Een hond","Een rivier","Een mens"]],
+["Wat kun je breken zonder het aan te raken?","Een belofte",["Een glas","Een tak","Een steen"]],
+["Wat heeft steden maar geen huizen, bossen maar geen bomen en water maar geen vissen?","Een kaart",["Een aquarium","Een boek","Een foto"]],
+["Wat gaat omhoog maar komt nooit omlaag?","Je leeftijd",["Een ballon","Een lift","De zon"]]
+];
+let rd,rdTimer=null;
+function startRiddles(){
+clearTimeout(rdTimer);rd={index:0,correct:0,done:false};
+show("Raadsels","Los de 8 raadsels op.",
+'<div class="panel"><div class="meta"><span>Raadsel <b id="rdNum">1</b> / 8</span><span>Goed: <b id="rdCorrect">0</b></span></div><div class="riddle" id="rdQuestion"></div><div class="answers" id="rdAnswers"></div><div id="rdMsg" class="status">Kies het juiste antwoord.</div><button class="btn soft" onclick="startRiddles()">↻ Opnieuw</button></div>');
+drawRiddle();
+}
+function drawRiddle(){
+if(rd.index>=riddles.length){finishRiddles();return;}
+let q=riddles[rd.index];
+$("rdNum").textContent=rd.index+1;$("rdCorrect").textContent=rd.correct;
+$("rdQuestion").textContent=q[0];
+let opts=[q[1],...q[2]].sort(()=>Math.random()-.5);
+$("rdAnswers").innerHTML="";
+opts.forEach(v=>{
+let b=document.createElement("button");b.className="answer";b.textContent=v;
+b.onclick=()=>answerRiddle(v);$("rdAnswers").appendChild(b);
+});
+$("rdMsg").className="status";$("rdMsg").textContent="Kies het juiste antwoord.";
+}
+function answerRiddle(v){
+if(rd.done)return;
+let q=riddles[rd.index];
+if(v===q[1]){rd.correct++;$("rdMsg").className="status good";$("rdMsg").textContent="Goed geraden!";}
+else{$("rdMsg").className="status bad";$("rdMsg").textContent="Het juiste antwoord is: "+q[1];}
+[...$("rdAnswers").children].forEach(b=>b.disabled=true);
+$("rdCorrect").textContent=rd.correct;rd.index++;
+rdTimer=setTimeout(()=>{if(!rd.done)drawRiddle();},700);
+}
+function finishRiddles(){
+rd.done=true;let n=award("riddle",rd.correct*10);
+$("rdQuestion").textContent="🏁 Klaar!";$("rdAnswers").innerHTML="";
+$("rdMsg").className="status good";
+$("rdMsg").textContent=rd.correct+" van de 8 goed. Je verdient "+n+" punten.";
+}
+
 renderStats();
 </script>
 </body>
